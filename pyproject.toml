@@ -36,7 +36,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-robotsix-modules = { git = "https://github.com/damien-robotsix/robotsix-modules", rev = "7bb8157088dc8599c44b11803dbb83403bca8f98" }
+robotsix-modules = { git = "https://github.com/damien-robotsix/robotsix-modules", rev = "fb05f738ba457a63354f810e2ca82df73e7bd24f" }
 
 [tool.commitizen]
 name = "cz_conventional_commits"
