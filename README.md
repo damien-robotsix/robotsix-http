@@ -319,6 +319,16 @@ See **[docs/core/fastapi-bootstrap.md](docs/core/fastapi-bootstrap.md)** for the
 
 See [docs/core/fastapi-bootstrap.md](docs/core/fastapi-bootstrap.md#liveness-startup-and-readiness-probes) for a lifespan example.
 
+### Testing helpers
+
+The optional `robotsix_http.testing` submodule (re-exported lazily, like `robotsix_http.fastapi`; requires the `fastapi` extra) provides a shared test-client bootstrap so web-service repos stop hand-rolling their own per-file `TestClient`/`httpx.AsyncClient` construction. It wires `register_exception_handlers` plus `create_health_router` into a ready app and returns a client:
+
+- `create_test_app(**health_kwargs)` — builds a `FastAPI`, wires the exception-handler suite, and mounts the health router; `health_kwargs` are forwarded verbatim to `create_health_router`.
+- `create_async_test_client(*, base_url="http://test", **health_kwargs)` — the primary variant: an `httpx.AsyncClient` over `httpx.ASGITransport`, exercising the app (including exception handlers) without a socket. Close it with `async with`.
+- `create_test_client(**health_kwargs)` — a `fastapi.testclient.TestClient` wrapping the same bootstrap for consumers that prefer the sync client. Close it with `with`.
+
+Callers must close the returned clients via `async with` / `with`.
+
 ## Logging
 
 `robotsix_http` emits DEBUG records on the package loggers
