@@ -70,21 +70,22 @@ except PackageNotFoundError:
 
 
 def __getattr__(name: str) -> object:
-    """Lazily expose the optional ``fastapi`` submodule.
+    """Lazily expose the optional ``fastapi``/``testing`` submodules.
 
-    ``robotsix_http.fastapi`` deliberately imports ``fastapi`` (an optional
-    dependency installed via the ``robotsix-http[fastapi]`` extra), so it is
-    not imported eagerly at package top level.  Accessing it here — e.g.
-    ``from robotsix_http import fastapi`` or ``robotsix_http.fastapi`` —
-    imports it on demand without breaking fastapi-free installs.
+    ``robotsix_http.fastapi`` and ``robotsix_http.testing`` deliberately import
+    ``fastapi`` (an optional dependency installed via the
+    ``robotsix-http[fastapi]`` extra), so they are not imported eagerly at
+    package top level.  Accessing them here — e.g. ``from robotsix_http import
+    fastapi`` or ``robotsix_http.testing`` — imports them on demand without
+    breaking fastapi-free installs.
     """
-    if name == "fastapi":
+    if name in {"fastapi", "testing"}:
         import importlib
 
-        return importlib.import_module(f"{__name__}.fastapi")
+        return importlib.import_module(f"{__name__}.{name}")
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__() -> list[str]:
-    """Include the lazy ``fastapi`` submodule in :func:`dir` results."""
-    return sorted(set(globals()) | {"fastapi"})
+    """Include the lazy ``fastapi``/``testing`` submodules in :func:`dir` results."""
+    return sorted(set(globals()) | {"fastapi", "testing"})
