@@ -214,3 +214,21 @@ def test_chat_skill_routes_match_api():
 ```python
 assert_chat_skill_route_parity(app, CHAT_SKILL, ignore={"/metrics", "/admin"})
 ```
+
+## Testing helpers
+
+The optional `robotsix_http.testing` submodule provides a shared FastAPI test-client bootstrap so web-service repos stop hand-rolling their own per-file `TestClient` / `httpx.AsyncClient` construction. It is re-exported lazily from the package root (like `robotsix_http.fastapi`) and requires the `fastapi` extra. It wires `register_exception_handlers` plus `create_health_router` into a ready app and returns a client:
+
+- `create_test_app(**health_kwargs)` — builds a `FastAPI`, wires the exception-handler suite, and mounts the health router; `health_kwargs` are forwarded verbatim to `create_health_router`, so `path`, `checks`, `state`, `check_timeout_s`, etc. all work.
+- `create_async_test_client(*, base_url="http://test", **health_kwargs)` — the **primary** variant: an `httpx.AsyncClient` over `httpx.ASGITransport`, exercising the app (including the exception handlers) without a socket. Close it with `async with`.
+- `create_test_client(**health_kwargs)` — a `fastapi.testclient.TestClient` wrapping the same bootstrap for consumers that prefer the sync client. Close it with `with`.
+
+Callers must close the returned clients via `async with` / `with` (the clients otherwise leak resources).
+
+```python
+from robotsix_http.testing import create_async_test_client
+
+async with create_async_test_client() as client:
+    resp = await client.get("/health")
+    assert resp.json() == {"status": "ok"}
+```
